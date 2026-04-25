@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 p-6">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Tasks</h1>
+        <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded">
+            Logout
+        </button>
+    </div>
+
+    <!-- Add Task -->
+    <div class="mb-6 flex gap-2">
+        <input id="taskInput" type="text" placeholder="New Task" class="flex-1 p-2 border rounded" />
+
+        <button onclick="addTask()" class="bg-blue-500 text-white px-4 rounded">
+            Add
+        </button>
+    </div>
+
+    <!-- Tasks List -->
+    <div id="tasks" class="space-y-3"></div>
+
+    <script>
+        const token = localStorage.getItem('token');
+
+        // 🔴 Auth Guard
+        if (!token) {
+            window.location.href = "login.html";
+        }
+
+        async function getTasks() {
+            const res = await fetch('https://task-management-beryl-three.vercel.app/tasks', {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            const tasks = await res.json();
+            renderTasks(tasks);
+        }
+
+        function renderTasks(tasks) {
+            const container = document.getElementById('tasks');
+            container.innerHTML = '';
+
+            tasks.forEach(task => {
+                const div = document.createElement('div');
+                div.className = "bg-white p-4 rounded shadow flex justify-between items-center";
+
+                div.innerHTML = `
+                <span>${task.title}</span>
+                <button onclick="deleteTask('${task._id}')"
+                    class="text-red-500">Delete</button>
+                `;
+
+                container.appendChild(div);
+            });
+        }
+
+        async function addTask() {
+            const title = document.getElementById('taskInput').value;
+
+            if (!title) return;
+
+            await fetch('https://task-management-beryl-three.vercel.app/tasks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({ title })
+            });
+
+            document.getElementById('taskInput').value = '';
+            getTasks();
+        }
+
+        async function deleteTask(id) {
+            await fetch(`https://task-management-beryl-three.vercel.app/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            getTasks();
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = "login.html";
+        }
+
+        // initial load
+        getTasks();
+    </script>
+
+</body>
+
+</html>

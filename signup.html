@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Signup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+    <div class="bg-white p-8 rounded-xl shadow-md w-96">
+        <h2 class="text-2xl font-bold mb-6 text-center">Signup</h2>
+
+        <input id="name" type="text" placeholder="Name" class="w-full mb-4 p-2 border rounded" />
+
+        <input id="email" type="email" placeholder="Email" class="w-full mb-4 p-2 border rounded" />
+
+        <input id="password" type="password" placeholder="Password" class="w-full mb-4 p-2 border rounded" />
+
+        <div id="errorBox" class="hidden mb-4 p-3 border border-red-400 bg-red-100 text-red-700 rounded">
+        </div>
+
+        <button onclick="signup()" class="w-full bg-green-500 text-white py-2 rounded hover:bg-green-600">
+            Signup
+        </button>
+
+        <p class="text-sm mt-4 text-center">
+            Already have an account?
+            <a href="login.html" class="text-blue-500">Login</a>
+        </p>
+    </div>
+
+    <script>
+        function showError(message) {
+            const box = document.getElementById('errorBox');
+            box.textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function clearError() {
+            const box = document.getElementById('errorBox');
+            box.classList.add('hidden');
+        }
+
+        async function signup() {
+            clearError();
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            // 🔸 Frontend validation
+            if (!name || !email || !password) {
+                return showError("All fields are required");
+            }
+
+            if (!email.includes('@')) {
+                return showError("Invalid email format");
+            }
+
+            if (password.length < 6) {
+                return showError("Password must be at least 6 characters");
+            }
+
+            try {
+                const res = await fetch('https://task-management-beryl-three.vercel.app/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    return showError(data.message || "Signup failed");
+                }
+
+                window.location.href = "login.html";
+
+            } catch (err) {
+                showError("Network error");
+            }
+        }
+    </script>
+</body>
+
+</html>

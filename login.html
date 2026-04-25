@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 flex flex-col items-center justify-center h-screen">
+
+    <!-- 🔹 Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">
+            Task Manager <span class="text-blue-500">App</span>
+        </h1>
+        <p class="text-gray-600 mt-2">
+            Practice login, API requests, and JWT authentication in a real-world workflow.
+        </p>
+    </div>
+
+    <!-- 🔹 Form Card -->
+    <div class="bg-white p-8 rounded-xl shadow-md w-96">
+
+        <h2 class="text-2xl font-bold mb-6 text-center">Login</h2>
+
+        <!-- 🔴 Error Box -->
+        <div id="errorBox" class="hidden mb-4 p-3 border border-red-400 bg-red-100 text-red-700 rounded">
+        </div>
+
+        <!-- Inputs -->
+        <input id="email" type="email" placeholder="Email"
+            class="w-full mb-4 p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+
+        <input id="password" type="password" placeholder="Password"
+            class="w-full mb-4 p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400" />
+
+        <!-- Button -->
+        <button onclick="login()" class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600 transition">
+            Login
+        </button>
+
+        <!-- Link -->
+        <p class="text-sm mt-4 text-center">
+            Don't have an account?
+            <a href="signup.html" class="text-blue-500 hover:underline">Signup</a>
+        </p>
+
+    </div>
+
+    <script>
+        function showError(message) {
+            const box = document.getElementById('errorBox');
+            box.textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function clearError() {
+            const box = document.getElementById('errorBox');
+            box.classList.add('hidden');
+        }
+
+        // clear error when typing
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', clearError);
+        });
+
+        async function login() {
+            clearError();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            // 🔸 Frontend validation
+            if (!email || !password) {
+                return showError("All fields are required");
+            }
+
+            if (!email.includes('@')) {
+                return showError("Invalid email format");
+            }
+
+            try {
+                const res = await fetch('https://task-management-beryl-three.vercel.app/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                // 🔸 Backend validation
+                if (!res.ok) {
+                    return showError(data.message || "Login failed");
+                }
+
+                if (!data.token) {
+                    return showError("Invalid server response");
+                }
+
+                // store JWT
+                localStorage.setItem('token', data.token);
+
+                // redirect
+                window.location.href = "dashboard.html";
+
+            } catch (err) {
+                showError("Network error, try again");
+            }
+        }
+    </script>
+
+</body>
+
+</html>
